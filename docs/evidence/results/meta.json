@@ -1,0 +1,25 @@
+{
+  "tool": "cta",
+  "version": "1.0.0",
+  "input": "data\\raw\\events.csv",
+  "input_sha256": "4375ce5dba242a6f898d7b12439bcaf82e116226e5d4d16d7ce00fef014a3b7b",
+  "input_rows": 271273,
+  "clean_rows": 243948,
+  "python": "3.13.13",
+  "pandas": "3.0.5",
+  "duckdb": "2.0.1",
+  "timings_sec": {
+    "load": 0.3294,
+    "clean": 5.0533,
+    "metrics": 3.702,
+    "sql": 0.627,
+    "total": 12.2707,
+    "dashboard": 0.6715
+  },
+  "parity": {
+    "checked": true,
+    "matched": true,
+    "groups": 11877,
+    "mismatches": []
+  }
+}

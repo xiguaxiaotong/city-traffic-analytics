@@ -1,0 +1,18 @@
+[1/4] 加载原始过车记录          271,273 行  (0.36s)
+[2/4] 清洗与隔离                243,948 行有效 / 27,325 行隔离  (4.99s)
+      规则顺序: R1_BAD_TIME -> R2_OUT_OF_WINDOW -> R3_BAD_TYPE -> R4_NULL_SEGMENT -> R5_SIM_DETECTOR -> R6_DUP_RECORD_ID -> R7_DUP_FALLBACK_KEY
+      原因码                 行数   说明
+      R1_BAD_TIME              2,646   过车时间无法按 ISO-8601 解析（空值、非法日期或非时间戳格式）
+      R2_OUT_OF_WINDOW         1,058   过车时间落在统计窗口 2026-09-01~2026-09-14（北京时间）之外
+      R3_BAD_TYPE              2,117   vehicle_type / direction / lane_no 归一后不在白名单内
+      R4_NULL_SEGMENT          1,587   segment_id 为空，无法归属到路段，不参与任何路段级指标
+      R5_SIM_DETECTOR         13,301   detector_id 以 sim- 开头，判定为仿真检测器/演练流量，整行剔除
+      R6_DUP_RECORD_ID         5,293   record_id 重复上报，仅保留文件顺序中首次出现的一行
+      R7_DUP_FALLBACK_KEY      1,323   record_id 为空，按 (segment_id, detector_id, vehicle_type, lane_no, event_time) 五元组判重，仅保留首次
+[3/4] 指标计算                11,877 组「日期×时段×路段」流量  (3.82s)
+      SQL 交叉校验            11,877 组  ✓ 逐行一致  (0.78s)
+      有效率 89.93%  |  重复率 2.44%
+[4/4] 结果与看板落盘          flow_hourly.csv, peak_check.csv, segments.csv, flow_daily.csv, vehicle_mix.csv, quality_report.json, quarantine.csv
+      看板生成 0.70s
+合计 12.63s  |  输入 sha256 4375ce5dba242a6f898d7b12439bcaf82e116226e5d4d16d7ce00fef014a3b7b
+高峰核对: 14/14 天的峰值小时落在早高峰 07-09 或晚高峰 17-19 窗口内

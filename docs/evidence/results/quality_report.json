@@ -1,0 +1,26 @@
+{
+  "rows_in": 271273,
+  "rows_clean": 243948,
+  "rows_quarantined": 27325,
+  "by_reason": {
+    "R1_BAD_TIME": 2646,
+    "R2_OUT_OF_WINDOW": 1058,
+    "R3_BAD_TYPE": 2117,
+    "R4_NULL_SEGMENT": 1587,
+    "R5_SIM_DETECTOR": 13301,
+    "R6_DUP_RECORD_ID": 5293,
+    "R7_DUP_FALLBACK_KEY": 1323
+  },
+  "valid_ratio": 0.899271,
+  "duplicate_ratio": 0.024389,
+  "rule_order": [
+    "R1_BAD_TIME",
+    "R2_OUT_OF_WINDOW",
+    "R3_BAD_TYPE",
+    "R4_NULL_SEGMENT",
+    "R5_SIM_DETECTOR",
+    "R6_DUP_RECORD_ID",
+    "R7_DUP_FALLBACK_KEY"
+  ],
+  "generated_at": "2026-12-27T03:28:33+00:00"
+}

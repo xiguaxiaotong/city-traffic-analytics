@@ -1,0 +1,6 @@
+vehicle_type,flow,ratio
+car,151002,0.619
+taxi,36756,0.1507
+truck,22022,0.0903
+bus,19683,0.0807
+bike,14485,0.0594
