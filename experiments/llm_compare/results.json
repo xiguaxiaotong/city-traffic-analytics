@@ -1,0 +1,250 @@
+{
+  "generated_at": "2026-12-27T03:32:02+00:00",
+  "cases": 13,
+  "candidates": [
+    {
+      "id": "qwen2.5:7b",
+      "vendor": "阿里通义（本地 Ollama）",
+      "mode": "单轮直出",
+      "latency_sec": 18.45,
+      "tokens": {
+        "prompt": 534,
+        "completion": 540
+      },
+      "extract_ok": true,
+      "runnable": true,
+      "error": null,
+      "passed": 2,
+      "total": 13,
+      "details": [
+        {
+          "name": "T1 基础：按日期与整点时段统计流量",
+          "ok": false,
+          "msg": "TypeError: tzinfo argument must be None or of a tzinfo subclass, not type 'str'"
+        },
+        {
+          "name": "T2 相同 record_id 重复上报只算一次",
+          "ok": false,
+          "msg": "TypeError: tzinfo argument must be None or of a tzinfo subclass, not type 'str'"
+        },
+        {
+          "name": "T3 空 record_id 相同五元组折叠为一条",
+          "ok": false,
+          "msg": "TypeError: tzinfo argument must be None or of a tzinfo subclass, not type 'str'"
+        },
+        {
+          "name": "T4 UTC 16:30 属于北京次日 00 时段（时区归日）",
+          "ok": false,
+          "msg": "TypeError: tzinfo argument must be None or of a tzinfo subclass, not type 'str'"
+        },
+        {
+          "name": "T5 窗口右界：09-14 23:59 保留，09-15 00:00 丢弃",
+          "ok": false,
+          "msg": "TypeError: tzinfo argument must be None or of a tzinfo subclass, not type 'str'"
+        },
+        {
+          "name": "T6 窗口左界：09-01 00:30 保留，08-31 23:30 丢弃",
+          "ok": false,
+          "msg": "TypeError: tzinfo argument must be None or of a tzinfo subclass, not type 'str'"
+        },
+        {
+          "name": "T7 非法时间（空/N/A/非法日期）全部丢弃",
+          "ok": true,
+          "msg": ""
+        },
+        {
+          "name": "T8 车型 strip+lower 归一，白名单外丢弃",
+          "ok": false,
+          "msg": "TypeError: tzinfo argument must be None or of a tzinfo subclass, not type 'str'"
+        },
+        {
+          "name": "T9 空 segment_id 丢弃",
+          "ok": false,
+          "msg": "TypeError: tzinfo argument must be None or of a tzinfo subclass, not type 'str'"
+        },
+        {
+          "name": "T10 仿真检测器（忽略大小写）丢弃",
+          "ok": false,
+          "msg": "TypeError: tzinfo argument must be None or of a tzinfo subclass, not type 'str'"
+        },
+        {
+          "name": "T11 不同路段的空 record_id 行不得互相合并",
+          "ok": false,
+          "msg": "TypeError: tzinfo argument must be None or of a tzinfo subclass, not type 'str'"
+        },
+        {
+          "name": "T12 空输入返回空字典",
+          "ok": true,
+          "msg": ""
+        },
+        {
+          "name": "T13 综合：七条规则同时命中",
+          "ok": false,
+          "msg": "TypeError: tzinfo argument must be None or of a tzinfo subclass, not type 'str'"
+        }
+      ]
+    },
+    {
+      "id": "deepseek-chat",
+      "vendor": "DeepSeek",
+      "mode": "单轮直出",
+      "latency_sec": 2.59,
+      "tokens": {
+        "prompt": 495,
+        "completion": 683
+      },
+      "extract_ok": true,
+      "runnable": true,
+      "error": null,
+      "passed": 13,
+      "total": 13,
+      "details": [
+        {
+          "name": "T1 基础：按日期与整点时段统计流量",
+          "ok": true,
+          "msg": ""
+        },
+        {
+          "name": "T2 相同 record_id 重复上报只算一次",
+          "ok": true,
+          "msg": ""
+        },
+        {
+          "name": "T3 空 record_id 相同五元组折叠为一条",
+          "ok": true,
+          "msg": ""
+        },
+        {
+          "name": "T4 UTC 16:30 属于北京次日 00 时段（时区归日）",
+          "ok": true,
+          "msg": ""
+        },
+        {
+          "name": "T5 窗口右界：09-14 23:59 保留，09-15 00:00 丢弃",
+          "ok": true,
+          "msg": ""
+        },
+        {
+          "name": "T6 窗口左界：09-01 00:30 保留，08-31 23:30 丢弃",
+          "ok": true,
+          "msg": ""
+        },
+        {
+          "name": "T7 非法时间（空/N/A/非法日期）全部丢弃",
+          "ok": true,
+          "msg": ""
+        },
+        {
+          "name": "T8 车型 strip+lower 归一，白名单外丢弃",
+          "ok": true,
+          "msg": ""
+        },
+        {
+          "name": "T9 空 segment_id 丢弃",
+          "ok": true,
+          "msg": ""
+        },
+        {
+          "name": "T10 仿真检测器（忽略大小写）丢弃",
+          "ok": true,
+          "msg": ""
+        },
+        {
+          "name": "T11 不同路段的空 record_id 行不得互相合并",
+          "ok": true,
+          "msg": ""
+        },
+        {
+          "name": "T12 空输入返回空字典",
+          "ok": true,
+          "msg": ""
+        },
+        {
+          "name": "T13 综合：七条规则同时命中",
+          "ok": true,
+          "msg": ""
+        }
+      ]
+    },
+    {
+      "id": "WorkBuddy 内置模型（多轮+工具）",
+      "vendor": "腾讯 WorkBuddy",
+      "mode": "多轮对话 + 读写文件/跑测试等工具调用 + 人工审查",
+      "latency_sec": null,
+      "tokens": null,
+      "extract_ok": true,
+      "runnable": true,
+      "error": null,
+      "passed": 13,
+      "total": 13,
+      "details": [
+        {
+          "name": "T1 基础：按日期与整点时段统计流量",
+          "ok": true,
+          "msg": ""
+        },
+        {
+          "name": "T2 相同 record_id 重复上报只算一次",
+          "ok": true,
+          "msg": ""
+        },
+        {
+          "name": "T3 空 record_id 相同五元组折叠为一条",
+          "ok": true,
+          "msg": ""
+        },
+        {
+          "name": "T4 UTC 16:30 属于北京次日 00 时段（时区归日）",
+          "ok": true,
+          "msg": ""
+        },
+        {
+          "name": "T5 窗口右界：09-14 23:59 保留，09-15 00:00 丢弃",
+          "ok": true,
+          "msg": ""
+        },
+        {
+          "name": "T6 窗口左界：09-01 00:30 保留，08-31 23:30 丢弃",
+          "ok": true,
+          "msg": ""
+        },
+        {
+          "name": "T7 非法时间（空/N/A/非法日期）全部丢弃",
+          "ok": true,
+          "msg": ""
+        },
+        {
+          "name": "T8 车型 strip+lower 归一，白名单外丢弃",
+          "ok": true,
+          "msg": ""
+        },
+        {
+          "name": "T9 空 segment_id 丢弃",
+          "ok": true,
+          "msg": ""
+        },
+        {
+          "name": "T10 仿真检测器（忽略大小写）丢弃",
+          "ok": true,
+          "msg": ""
+        },
+        {
+          "name": "T11 不同路段的空 record_id 行不得互相合并",
+          "ok": true,
+          "msg": ""
+        },
+        {
+          "name": "T12 空输入返回空字典",
+          "ok": true,
+          "msg": ""
+        },
+        {
+          "name": "T13 综合：七条规则同时命中",
+          "ok": true,
+          "msg": ""
+        }
+      ],
+      "note": "产出为本仓库 src/cta 的真实实现（清洗+去重+流量指标），经 51 例单元测试与 SQL 交叉校验"
+    }
+  ]
+}
