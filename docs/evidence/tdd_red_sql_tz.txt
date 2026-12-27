@@ -1,0 +1,33 @@
+FF.                                                                      [100%]
+================================== FAILURES ===================================
+________________________________ test_两套实现逐组一致 ________________________________
+
+tmp_path = WindowsPath('C:/Users/31905/AppData/Local/Temp/pytest-of-31905/pytest-34/test_两套实现逐组一致0')
+
+    def test_两套实现逐组一致(tmp_path):
+        df, p = _write_csv(tmp_path, GenConfig(seed=31, n_segments=6, sims=4))
+        pd_h = hourly_flow(clean_events(df).clean)
+        sql_h = flow_by_segment_hour(str(p))
+        r = compare_flow(pd_h, sql_h)
+>       assert r["matched"] is True and r["groups"] == len(pd_h)
+E       assert (False is True)
+
+tests\test_sql_parity.py:23: AssertionError
+_____________________________ test_SQL归日不越出14天窗口 ______________________________
+
+tmp_path = WindowsPath('C:/Users/31905/AppData/Local/Temp/pytest-of-31905/pytest-34/test_SQL归日不越出14天窗口0')
+
+    def test_SQL归日不越出14天窗口(tmp_path):
+        _, p = _write_csv(tmp_path, GenConfig(seed=41, n_segments=5, sims=3))
+        sql_h = flow_by_segment_hour(str(p))
+>       assert set(sql_h["event_date"]) <= {f"2026-09-{d:02d}" for d in range(1, 15)}
+E       AssertionError: assert {'2026-08-31'...6-09-05', ...} <= {'2026-09-01'...6-09-06', ...}
+E         
+E         Extra items in the left set:
+E         '2026-08-31'
+
+tests\test_sql_parity.py:30: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_sql_parity.py::test_两套实现逐组一致 - assert (False is True)
+FAILED tests/test_sql_parity.py::test_SQL归日不越出14天窗口 - AssertionError:...
+2 failed, 1 passed in 3.64s
