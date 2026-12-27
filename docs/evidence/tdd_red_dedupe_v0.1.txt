@@ -1,0 +1,134 @@
+.........F....F.FF.............F.........F..FFF.F..                      [100%]
+================================== FAILURES ===================================
+__________________________ test_R7_空record_id按五元组判重 ___________________________
+
+    def test_R7_空record_id按五元组判重():
+        base = dict(record_id="", segment_id="RD-002", detector_id="DT-0004",
+                    vehicle_type="bus", lane_no="2", event_time="2026-09-03T04:00:00Z")
+        r = clean_events(make_df([row(**base), row(**base),
+                                  row(**{**base, "lane_no": "3"}),
+                                  row(**{**base, "segment_id": "RD-003"})]))
+>       assert r.stats["by_reason"]["R7_DUP_FALLBACK_KEY"] == 1
+E       assert 0 == 1
+
+tests\test_cleaner.py:67: AssertionError
+_______________________________ test_空ID行不参与D1 ________________________________
+
+    def test_空ID行不参与D1():
+        df = make_df([row(record_id=""), row(record_id=""), row(record_id="")])
+        d1, d2 = duplicate_masks(df)
+>       assert not d1.any()
+E       assert not np.True_
+E        +  where np.True_ = any()
+E        +    where any = 0    False\n1     True\n2     True\ndtype: bool.any
+
+tests\test_dedupe.py:21: AssertionError
+______________________________ test_相同五元组空ID命中D2 ______________________________
+
+    def test_相同五元组空ID命中D2():
+        base = dict(record_id="", segment_id="RD-007", detector_id="DT-0010",
+                    vehicle_type="taxi", lane_no="3", event_time="2026-09-05T08:00:00Z")
+        df = make_df([row(**base), row(**base), row(**{**base, "lane_no": "1"})])
+        _, d2 = duplicate_masks(df)
+>       assert d2.tolist() == [False, True, False]
+E       assert [False, False, False] == [False, True, False]
+E         
+E         At index 1 diff: False != True
+E         Use -v to get more diff
+
+tests\test_dedupe.py:37: AssertionError
+________________________________ test_D1与D2互斥 _________________________________
+
+    def test_D1与D2互斥():
+        df = make_df([row(record_id="a"), row(record_id="a"),
+                      row(record_id="", segment_id="RD-009"),
+                      row(record_id="", segment_id="RD-009")])
+        d1, d2 = duplicate_masks(df)
+        assert not (d1 & d2).any()
+>       assert d1.sum() == 1 and d2.sum() == 1
+E       assert (np.int64(2) == 1)
+E        +  where np.int64(2) = sum()
+E        +    where sum = 0    False\n1     True\n2    False\n3     True\ndtype: bool.sum
+
+tests\test_dedupe.py:46: AssertionError
+____________________________ test_注入清单计数与清洗原因码逐项相等 ____________________________
+
+    def test_注入清单计数与清洗原因码逐项相等():
+        a, m = generate_events(GenConfig(seed=11, n_segments=8, sims=5))
+        r = clean_events(a)
+        for code, n in m["injections"].items():
+>           assert r.stats["by_reason"][code] == n, code
+E           AssertionError: R6_DUP_RECORD_ID
+E           assert 1542 == 1029
+
+tests\test_generator.py:35: AssertionError
+________________________ test_BUG001_空record_id不折叠不同路段 ________________________
+
+    def test_BUG001_空record_id不折叠不同路段():
+        df = make_df([row(record_id="", segment_id="RD-001"),
+                      row(record_id="", segment_id="RD-002"),
+                      row(record_id="", segment_id="RD-003")])
+        d1, d2 = duplicate_masks(df)
+>       assert not d1.any() and not d2.any()
+E       assert (not np.True_)
+E        +  where np.True_ = any()
+E        +    where any = 0    False\n1     True\n2     True\ndtype: bool.any
+
+tests\test_regression.py:31: AssertionError
+__________________________ test_BUG004_空字段不被当成NULL吞掉 __________________________
+
+    def test_BUG004_空字段不被当成NULL吞掉():
+        r = clean_events(make_df([row(record_id=""), row(record_id=""), row(record_id="r3")]))
+        assert r.stats["rows_clean"] == 2
+>       assert r.stats["by_reason"]["R7_DUP_FALLBACK_KEY"] == 1
+E       assert 0 == 1
+
+tests\test_regression.py:51: AssertionError
+__________________________ test_BUG005_注入清单与原因码逐项相等 ___________________________
+
+    def test_BUG005_注入清单与原因码逐项相等():
+        df, m = generate_events(GenConfig(seed=23, n_segments=9, sims=6))
+        r = clean_events(df)
+        assert r.stats["by_reason"]["R5_SIM_DETECTOR"] == m["sim_records"]
+>       assert all(r.stats["by_reason"][k] == v for k, v in m["injections"].items())
+E       assert False
+E        +  where False = all(<generator object test_BUG005_注入清单与原因码逐项相等.<locals>.<genexpr> at 0x00000290B76BD620>)
+
+tests\test_regression.py:58: AssertionError
+_____________________________ test_黄金快照_小规模端到端确定性 _____________________________
+
+    def test_黄金快照_小规模端到端确定性():
+        a = _golden()
+        b = _golden()
+>       assert a == b == (GOLDEN_ROWS_IN, GOLDEN_CLEAN, GOLDEN_FLOW)
+E       assert (39227, 36355, 36355) == (39227, 36545, 36545)
+E         
+E         At index 1 diff: 36355 != 36545
+E         Use -v to get more diff
+
+tests\test_regression.py:64: AssertionError
+________________________________ test_两套实现逐组一致 ________________________________
+
+tmp_path = WindowsPath('C:/Users/31905/AppData/Local/Temp/pytest-of-31905/pytest-33/test_两套实现逐组一致0')
+
+    def test_两套实现逐组一致(tmp_path):
+        df, p = _write_csv(tmp_path, GenConfig(seed=31, n_segments=6, sims=4))
+        pd_h = hourly_flow(clean_events(df).clean)
+        sql_h = flow_by_segment_hour(str(p))
+        r = compare_flow(pd_h, sql_h)
+>       assert r["matched"] is True and r["groups"] == len(pd_h)
+E       assert (False is True)
+
+tests\test_sql_parity.py:23: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_cleaner.py::test_R7_空record_id按五元组判重 - assert 0 == 1
+FAILED tests/test_dedupe.py::test_空ID行不参与D1 - assert not np.True_
+FAILED tests/test_dedupe.py::test_相同五元组空ID命中D2 - assert [False, False...
+FAILED tests/test_dedupe.py::test_D1与D2互斥 - assert (np.int64(2) == 1)
+FAILED tests/test_generator.py::test_注入清单计数与清洗原因码逐项相等 - Asser...
+FAILED tests/test_regression.py::test_BUG001_空record_id不折叠不同路段 - asse...
+FAILED tests/test_regression.py::test_BUG004_空字段不被当成NULL吞掉 - assert ...
+FAILED tests/test_regression.py::test_BUG005_注入清单与原因码逐项相等 - asser...
+FAILED tests/test_regression.py::test_黄金快照_小规模端到端确定性 - assert (3...
+FAILED tests/test_sql_parity.py::test_两套实现逐组一致 - assert (False is True)
+10 failed, 41 passed in 14.80s
