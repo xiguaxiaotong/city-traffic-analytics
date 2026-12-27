@@ -63,7 +63,7 @@ SELECT CAST(bj AS DATE)                    AS event_date,
        CAST(EXTRACT(hour FROM bj) AS BIGINT) AS hour_slot,
        segment_id,
        COUNT(*)                            AS flow
-FROM (SELECT ts AT TIME ZONE 'UTC' AS bj, segment_id FROM kept)
+FROM (SELECT (ts AT TIME ZONE 'UTC') + INTERVAL 8 HOUR AS bj, segment_id FROM kept)
 GROUP BY 1, 2, 3
 ORDER BY 1, 2, 3
 """
