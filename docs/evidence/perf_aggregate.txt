@@ -1,0 +1,4 @@
+输入 243,948 行（clean_events.csv）
+向量化 groupby size : 0.05s  组数 11,877
+逐行 Python 循环    : 0.74s  组数 11,877
+结果一致: True  |  加速比 15.1x
