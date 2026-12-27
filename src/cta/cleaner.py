@@ -89,6 +89,7 @@ def clean_events(df_raw: pd.DataFrame) -> CleanResult:
            "R5_SIM_DETECTOR")
 
     # R6 / R7 分两次算掩码，避免同一轮内 drop_duplicates 的索引语义混淆
+    # BUG-002：上一轮 reject 已 reset_index，此处必须用当前 df 重新计算
     dup_id, dup_fb = duplicate_masks(df)
     reject(dup_id, "R6_DUP_RECORD_ID")
     dup_id2, dup_fb2 = duplicate_masks(df)
