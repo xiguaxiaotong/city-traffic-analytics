@@ -181,18 +181,9 @@ def generate_events(cfg: GenConfig) -> tuple[pd.DataFrame, dict]:
     # 同秒、同路段、同检测器、同车型、同车道的其他记录自然碰撞，
     # 使清洗计数大于注入清单（小参数下实测会多出 3 行）。
     from .dedupe import FALLBACK_KEY
-    unique_fb = ~df.duplicated(subset=list(FALLBACK_KEY), keep=False).to_numpy()
-    fb_pool = np.intersect1d(np.nonzero(non_sim)[0], np.nonzero(unique_fb)[0])
-    fb_perm = rng.permutation(fb_pool)
-    cuts: dict[str, np.ndarray] = {}
-    cuts["R7_DUP_FALLBACK_KEY"] = fb_perm[:sizes["R7_DUP_FALLBACK_KEY"]]
-    used = set(cuts["R7_DUP_FALLBACK_KEY"].tolist())
-    rest = np.array([i for i in perm if i not in used], dtype=np.int64)
-    pos = 0
+    cuts, pos = {}, 0
     for k, s in sizes.items():
-        if k == "R7_DUP_FALLBACK_KEY":
-            continue
-        cuts[k] = rest[pos:pos + s]
+        cuts[k] = perm[pos:pos + s]
         pos += s
 
     extra = df.iloc[cuts["R6_DUP_RECORD_ID"]].copy()          # 重复上报：整行复制
