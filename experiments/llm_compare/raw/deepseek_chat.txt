@@ -1,80 +1,103 @@
 ```python
 from datetime import datetime, timezone, timedelta
 
+_BJ_TZ = timezone(timedelta(hours=8))
+_START_DATE = datetime(2026, 9, 1).date()
+_END_DATE = datetime(2026, 9, 14).date()
+_VEHICLE_TYPES = {"car", "bus", "taxi", "truck", "bike"}
+_DIRECTIONS = {"inbound", "outbound"}
+_LANES = {"1", "2", "3"}
+
+
+def _parse_event_time(value):
+    if not isinstance(value, str):
+        return None
+    text = value.strip()
+    if not text:
+        return None
+    try:
+        if text.endswith("Z") or text.endswith("z"):
+            text = text[:-1] + "+00:00"
+        dt = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt
+
+
+def _norm(value):
+    if value is None:
+        return ""
+    return str(value).strip()
+
+
 def flow_by_day_hour(rows: list[dict]) -> dict[str, int]:
-    if not rows:
-        return {}
-
-    valid_vehicle_types = {"car", "bus", "taxi", "truck", "bike"}
-    valid_directions = {"inbound", "outbound"}
-    valid_lanes = {"1", "2", "3"}
-
-    start_date = datetime(2026, 9, 1, tzinfo=timezone(timedelta(hours=8))).date()
-    end_date = datetime(2026, 9, 14, tzinfo=timezone(timedelta(hours=8))).date()
-
-    seen_record_ids = set()
-    seen_tuples = set()
     result: dict[str, int] = {}
+    if not rows:
+        return result
+
+    seen_record_ids: set[str] = set()
+    seen_tuples: set[tuple] = set()
 
     for row in rows:
-        event_time_raw = row.get("event_time")
-        if not isinstance(event_time_raw, str):
-            continue
-        try:
-            event_time = datetime.fromisoformat(event_time_raw.replace("Z", "+00:00"))
-        except (ValueError, TypeError):
-            continue
-        if event_time.tzinfo is None:
+        if not isinstance(row, dict):
             continue
 
-        beijing_time = event_time.astimezone(timezone(timedelta(hours=8)))
-        beijing_date = beijing_time.date()
-        if beijing_date < start_date or beijing_date > end_date:
+        # R1
+        dt = _parse_event_time(row.get("event_time"))
+        if dt is None:
             continue
 
+        # R2
+        bj_dt = dt.astimezone(_BJ_TZ)
+        bj_date = bj_dt.date()
+        if bj_date < _START_DATE or bj_date > _END_DATE:
+            continue
+
+        # R3
         vehicle_type_raw = row.get("vehicle_type")
-        direction_raw = row.get("direction")
-        lane_no_raw = row.get("lane_no")
-
-        vehicle_type_norm = vehicle_type_raw.strip().lower() if isinstance(vehicle_type_raw, str) else ""
-        direction_norm = direction_raw.strip().lower() if isinstance(direction_raw, str) else ""
-        lane_no_norm = lane_no_raw.strip() if isinstance(lane_no_raw, str) else ""
-
-        if vehicle_type_norm not in valid_vehicle_types:
-            continue
-        if direction_norm not in valid_directions:
-            continue
-        if lane_no_norm not in valid_lanes:
+        vehicle_type = _norm(vehicle_type_raw).lower()
+        if vehicle_type not in _VEHICLE_TYPES:
             continue
 
-        segment_id = row.get("segment_id")
-        if not isinstance(segment_id, str) or segment_id.strip() == "":
+        direction = _norm(row.get("direction")).lower()
+        if direction not in _DIRECTIONS:
             continue
 
-        detector_id = row.get("detector_id")
-        if isinstance(detector_id, str) and detector_id.strip().lower().startswith("sim-"):
+        lane_no = _norm(row.get("lane_no"))
+        if lane_no not in _LANES:
             continue
 
-        record_id = row.get("record_id")
-        record_id_str = record_id.strip() if isinstance(record_id, str) else ""
+        # R4
+        segment_id = _norm(row.get("segment_id"))
+        if not segment_id:
+            continue
 
-        if record_id_str:
-            if record_id_str in seen_record_ids:
+        # R5
+        detector_id = _norm(row.get("detector_id"))
+        if detector_id.lower().startswith("sim-"):
+            continue
+
+        # R6 / R7
+        record_id = _norm(row.get("record_id"))
+        if record_id:
+            if record_id in seen_record_ids:
                 continue
-            seen_record_ids.add(record_id_str)
+            seen_record_ids.add(record_id)
         else:
-            key_tuple = (
+            key = (
                 segment_id,
                 detector_id,
                 vehicle_type_raw,
-                lane_no_raw,
-                event_time_raw,
+                row.get("lane_no"),
+                row.get("event_time"),
             )
-            if key_tuple in seen_tuples:
+            if key in seen_tuples:
                 continue
-            seen_tuples.add(key_tuple)
+            seen_tuples.add(key)
 
-        bucket = f"{beijing_date.isoformat()}|{beijing_time.hour:02d}"
+        bucket = f"{bj_date.isoformat()}|{bj_dt.hour:02d}"
         result[bucket] = result.get(bucket, 0) + 1
 
     return result
