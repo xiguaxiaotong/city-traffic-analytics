@@ -1,0 +1,7 @@
+data/raw/*.csv
+data/raw/injection_manifest.json
+outputs/
+__pycache__/
+.pytest_cache/
+.venv/
+*.egg-info/
