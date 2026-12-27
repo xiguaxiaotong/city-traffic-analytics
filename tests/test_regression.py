@@ -1,4 +1,4 @@
-"""回归测试：黄金快照 + 五个已修复缺陷的回归防线。"""
+"""回归测试：黄金快照 + 五个已修复缺陷的回归防线（BUG-001~005 各有一条）。"""
 import pandas as pd
 
 from cta.cleaner import clean_events
